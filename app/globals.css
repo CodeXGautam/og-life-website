@@ -206,7 +206,7 @@ a {
 .ingredients-layout h2 em,
 .last-call h2 em {
   font-style: normal;
-  -webkit-text-stroke: 1.6px currentColor;
+  -webkit-text-stroke: 1.6px var(--ink);
   color: transparent;
 }
 
@@ -216,6 +216,7 @@ a {
   font-size: 13px;
   font-weight: 520;
   line-height: 1.55;
+  overflow-wrap: anywhere;
 }
 
 .text-link {
@@ -413,6 +414,11 @@ a {
   padding: 130px 9.4%;
 }
 
+.intro-layout > *,
+.ingredients-layout > * {
+  min-width: 0;
+}
+
 .section-kicker {
   display: flex;
   gap: 12px;
@@ -449,6 +455,10 @@ a {
   letter-spacing: -0.09em;
 }
 
+.product-intro h2 {
+  font-size: clamp(60px, 8vw, 120px);
+}
+
 .intro-copy {
   max-width: 360px;
   padding-top: 15px;
@@ -480,6 +490,7 @@ a {
 .intro-copy > p:not(.flavour-badge):not(.tasting-notes) {
   font-size: 13px;
   line-height: 1.6;
+  overflow-wrap: anywhere;
 }
 
 .tasting-notes {
@@ -651,6 +662,7 @@ a {
   margin: 25px 0 0;
   font-size: 13px;
   line-height: 1.6;
+  overflow-wrap: anywhere;
 }
 
 .ingredient-list {
@@ -669,7 +681,7 @@ a {
 
 .ingredient-list article {
   display: grid;
-  grid-template-columns: 28px 1fr 47px;
+  grid-template-columns: 28px minmax(0, 1fr) 47px;
   gap: 14px;
   align-items: start;
   border-top: 1px solid rgba(29, 33, 26, 0.3);
@@ -696,6 +708,7 @@ a {
   font-size: 11px;
   line-height: 1.5;
   opacity: 0.7;
+  overflow-wrap: anywhere;
 }
 
 .ingredient-list article b {
@@ -865,21 +878,21 @@ a {
   }
 
   .hero-copy {
-    top: 34%;
+    top: 20%;
     left: 7%;
-    width: 53%;
+    width: 48%;
   }
 
   .hero-copy h1 {
-    font-size: clamp(65px, 13vw, 108px);
+    font-size: clamp(58px, 10vw, 86px);
   }
 
   .bottle-stage {
-    top: 57%;
-    left: 58%;
+    top: 72%;
+    left: 59%;
     width: 76vw;
-    height: 72svh;
-    min-height: 480px;
+    height: 62svh;
+    min-height: 0;
   }
 
   .flavour-picker {
@@ -897,12 +910,18 @@ a {
   }
 
   .intro-layout {
-    grid-template-columns: 1fr 0.8fr;
-    gap: 5%;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 36px;
+    margin-top: 60px;
   }
 
   .ritual-heading {
+    display: block;
     align-items: start;
+  }
+
+  .ritual-heading p {
+    margin: 24px 0 0;
   }
 
   .ingredients-layout {
@@ -940,36 +959,36 @@ a {
   }
 
   .experience-sticky {
-    min-height: 590px;
+    min-height: min(590px, 100svh);
   }
 
   .experience-topline {
     top: 83px;
     right: 6%;
     left: 6%;
-    font-size: 7px;
+    font-size: 6px;
   }
 
   .hero-copy {
-    top: 23%;
+    top: 14%;
     left: 7%;
-    width: 80%;
+    width: 86%;
     transform: none;
   }
 
   .hero-copy .eyebrow {
-    margin-bottom: 15px;
-    font-size: 8px;
+    margin-bottom: 12px;
+    font-size: 7px;
   }
 
   .hero-copy h1 {
-    font-size: clamp(66px, 19.3vw, 102px);
+    font-size: clamp(54px, 16vw, 72px);
   }
 
   .hero-description {
-    max-width: 245px;
-    margin: 16px 0 11px;
-    font-size: 11px;
+    max-width: 220px;
+    margin: 13px 0 9px;
+    font-size: 10px;
   }
 
   .text-link {
@@ -977,21 +996,21 @@ a {
   }
 
   .bottle-stage {
-    top: 59%;
+    top: 69%;
     left: 50%;
     width: 115vw;
-    height: 65svh;
-    min-height: 430px;
+    height: 52svh;
+    min-height: 0;
   }
 
   .stage-note-top {
-    top: 29%;
+    top: 25%;
     right: 9%;
     font-size: 7px;
   }
 
   .stage-note-bottom {
-    bottom: 14%;
+    bottom: 16%;
     left: 4%;
     font-size: 7px;
   }
@@ -1009,9 +1028,36 @@ a {
   }
 
   .flavour-picker {
-    right: 6%;
-    bottom: 8.4%;
+    right: 7%;
+    bottom: 8%;
+    left: 7%;
+    display: grid;
     width: auto;
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: center;
+    column-gap: 12px;
+  }
+
+  .picker-label {
+    grid-column: 1;
+    grid-row: 1;
+  }
+
+  .flavour-swatches {
+    grid-column: 2;
+    grid-row: 1;
+    justify-content: flex-end;
+  }
+
+  .selected-flavour {
+    grid-column: 1;
+    grid-row: 2;
+  }
+
+  .flavour-hint {
+    grid-column: 2;
+    grid-row: 2;
+    text-align: right;
   }
 
   .picker-label,
@@ -1021,7 +1067,7 @@ a {
 
   .flavour-swatches {
     gap: 4px;
-    margin: 8px 0 7px;
+    margin: 4px 0;
   }
 
   .flavour-swatch {
@@ -1039,7 +1085,7 @@ a {
   }
 
   .scroll-cue {
-    bottom: 5%;
+    bottom: 3.5%;
     left: 6%;
     max-width: 40%;
     font-size: 7px;
@@ -1051,7 +1097,7 @@ a {
 
   .stage-progress {
     right: 6%;
-    bottom: 4%;
+    bottom: 3.5%;
     gap: 3px;
   }
 
@@ -1076,7 +1122,7 @@ a {
   }
 
   .product-intro h2 {
-    font-size: clamp(62px, 17vw, 98px);
+    font-size: clamp(44px, 13.8vw, 78px);
   }
 
   .intro-copy {
@@ -1161,7 +1207,7 @@ a {
   }
 
   .ingredient-list article {
-    grid-template-columns: 22px 1fr 38px;
+    grid-template-columns: 22px minmax(0, 1fr) 38px;
     gap: 8px;
     padding: 16px 0;
   }
@@ -1217,6 +1263,40 @@ a {
 
   .site-footer > a:last-child {
     font-size: 7px;
+  }
+}
+
+@media (max-width: 360px) {
+  .experience-topline span:last-child {
+    display: none;
+  }
+}
+
+@media (max-width: 900px) and (max-height: 700px) {
+  .experience-sticky {
+    min-height: 100svh;
+  }
+
+  .experience-topline {
+    top: 12%;
+  }
+
+  .hero-copy {
+    top: 17%;
+  }
+
+  .hero-copy h1 {
+    font-size: clamp(48px, 9vw, 66px);
+  }
+
+  .hero-description {
+    margin: 9px 0 7px;
+    font-size: 9px;
+  }
+
+  .bottle-stage {
+    top: 69%;
+    height: 44svh;
   }
 }
 
