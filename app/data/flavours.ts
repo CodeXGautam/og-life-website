@@ -11,18 +11,18 @@ export type Flavour = {
 
 export const flavours: Flavour[] = [
   {
-    id: "citrus",
-    productName: "UPSHIFT",
-    flavour: "Citrus Burst",
-    colour: "#e8ff37",
-    accent: "#bfe600",
-    description: "A bright, zippy citrus hit that makes your daily 5g feel like the best part of the workout.",
-    tastingNotes: "Lemon · Lime · a little sunshine",
+    id: "grape",
+    productName: "SIP-CRE",
+    flavour: "Grape Blast",
+    colour: "#8f4fa3",
+    accent: "#b85fd1",
+    description: "A bold grape blast that makes your daily 3g creatine feel like the best part of the workout.",
+    tastingNotes: "Grape · Berry · big energy",
     badge: "THE ORIGINAL",
   },
   {
     id: "berry",
-    productName: "UPSHIFT",
+    productName: "SIP-CRE",
     flavour: "Berry Rush",
     colour: "#ff5b83",
     accent: "#e82158",
@@ -32,7 +32,7 @@ export const flavours: Flavour[] = [
   },
   {
     id: "mango",
-    productName: "UPSHIFT",
+    productName: "SIP-CRE",
     flavour: "Mango Motion",
     colour: "#ffad43",
     accent: "#fa7930",
@@ -42,7 +42,7 @@ export const flavours: Flavour[] = [
   },
   {
     id: "watermelon",
-    productName: "UPSHIFT",
+    productName: "SIP-CRE",
     flavour: "Watermelon Wave",
     colour: "#ff786e",
     accent: "#ef4e59",
@@ -52,7 +52,7 @@ export const flavours: Flavour[] = [
   },
   {
     id: "blue-raspberry",
-    productName: "UPSHIFT",
+    productName: "SIP-CRE",
     flavour: "Blue Raspberry",
     colour: "#7c83ff",
     accent: "#5657e8",

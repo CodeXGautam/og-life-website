@@ -9,7 +9,7 @@ import { flavours, productDetails } from "../data/flavours";
 const stages = [
   { title: "Meet your new daily", copy: "Good things come to those who scroll." },
   { title: "Twist. Push. Shake.", copy: "A fresh dose, right when you need it." },
-  { title: "5 grams. Zero fuss.", copy: "The creatine drops in. You bring the energy." },
+  { title: "3 grams. Zero fuss.", copy: "The creatine drops in. You bring the energy." },
   { title: "Pick your kind of good.", copy: "Five bright flavours. One very easy habit." },
 ];
 
@@ -23,83 +23,119 @@ function BrandMark() {
   );
 }
 
-function paintBottleLabel(context: CanvasRenderingContext2D, flavour: (typeof flavours)[number]) {
+function paintBottleLabel(
+  context: CanvasRenderingContext2D,
+  flavour: (typeof flavours)[number],
+  referenceImage?: HTMLImageElement,
+) {
   const width = context.canvas.width;
   context.clearRect(0, 0, width, context.canvas.height);
+  const cream = "#fffdf7";
+  if (referenceImage?.complete && referenceImage.naturalWidth > 0) {
+    context.drawImage(referenceImage, 68, 335, 252, 290, 0, 0, width, 620);
+    const artwork = context.getImageData(0, 0, width, context.canvas.height);
+    for (let index = 0; index < artwork.data.length; index += 4) {
+      const red = artwork.data[index] / 255;
+      const green = artwork.data[index + 1] / 255;
+      const blue = artwork.data[index + 2] / 255;
+      const maximum = Math.max(red, green, blue);
+      const minimum = Math.min(red, green, blue);
+      const difference = maximum - minimum;
+      const saturation = maximum === 0 ? 0 : difference / maximum;
+      let hue = 0;
+      if (difference > 0) {
+        if (maximum === red) hue = ((green - blue) / difference) % 6;
+        else if (maximum === green) hue = (blue - red) / difference + 2;
+        else hue = (red - green) / difference + 4;
+        hue = (hue * 60 + 360) % 360;
+      }
+      if (hue >= 255 && hue <= 320 && saturation > 0.18) artwork.data[index + 3] = 0;
+    }
+    context.putImageData(artwork, 0, 0);
+
+    context.fillStyle = cream;
+    context.textAlign = "center";
+    context.textBaseline = "alphabetic";
+    context.font = "900 40px Arial, sans-serif";
+    context.fillText(`3g CREATINE  •  ${flavour.flavour.toUpperCase()}`, width / 2, 680, width * 0.94);
+    context.font = "700 31px Arial, sans-serif";
+    context.fillText("1. TWIST   2. SHAKE   3. SIP", width / 2, 724, width * 0.94);
+    return;
+  }
+
   const centerX = width / 2;
-  const ink = "#40513d";
-  const cream = "#fff9ec";
+  const ink = "#17131a";
   const printWidth = width * 0.94;
   const fittedText = (text: string, maxWidth: number, preferredSize: number, weight = 800) => {
     let size = preferredSize;
-    context.font = `${weight} ${size}px Arial`;
+    context.font = `italic ${weight} ${size}px Impact, "Arial Black", Arial, sans-serif`;
     while (context.measureText(text).width > maxWidth && size > 12) {
       size -= 2;
-      context.font = `${weight} ${size}px Arial`;
+      context.font = `italic ${weight} ${size}px Impact, "Arial Black", Arial, sans-serif`;
     }
     return size;
   };
 
-  context.save();
-  context.translate(centerX, 55);
-  context.lineWidth = 6;
-  context.strokeStyle = flavour.accent;
-  context.beginPath();
-  context.arc(0, 0, 31, 0, Math.PI * 2);
-  context.stroke();
-  context.fillStyle = cream;
-  context.font = "900 33px Arial";
-  context.textAlign = "center";
-  context.textBaseline = "middle";
-  context.fillText("OG", 0, 1);
-  context.restore();
-
   context.textAlign = "center";
   context.textBaseline = "alphabetic";
-  context.save();
-  context.shadowColor = "rgba(36, 44, 35, 0.18)";
-  context.shadowBlur = 5;
-  context.shadowOffsetY = 3;
   context.lineJoin = "round";
-  context.lineWidth = 7;
+  context.lineWidth = 28;
   context.strokeStyle = ink;
   context.fillStyle = cream;
-  context.font = `900 ${fittedText("UPSHIFT", printWidth, 132, 900)}px Arial`;
-  context.strokeText("UPSHIFT", centerX, 185, printWidth);
-  context.fillText("UPSHIFT", centerX, 185, printWidth);
+  context.shadowColor = "rgba(17, 10, 23, 0.4)";
+  context.shadowBlur = 9;
+  context.shadowOffsetY = 5;
+  context.font = `italic 1000 ${fittedText("SIP", printWidth * 0.9, 370, 1000)}px Impact, "Arial Black", Arial, sans-serif`;
+  context.strokeText("SIP", centerX, 270);
+  context.fillText("SIP", centerX, 270);
+  context.font = `italic 1000 ${fittedText("CRE", printWidth * 0.9, 355, 1000)}px Impact, "Arial Black", Arial, sans-serif`;
+  context.strokeText("CRE", centerX, 510);
+  context.fillText("CRE", centerX, 510);
+  context.shadowColor = "transparent";
+  context.shadowBlur = 0;
+  context.shadowOffsetY = 0;
+
+  context.save();
+  context.strokeStyle = ink;
+  context.lineWidth = 12;
+  context.lineCap = "round";
+  [
+    [385, 490, 373, 552],
+    [582, 497, 591, 570],
+    [671, 492, 660, 542],
+  ].forEach(([startX, startY, endX, endY]) => {
+    context.beginPath();
+    context.moveTo(startX, startY);
+    context.quadraticCurveTo(startX + 5, (startY + endY) / 2, endX, endY);
+    context.stroke();
+  });
   context.restore();
 
-  context.fillStyle = ink;
-  context.font = `900 ${fittedText(flavour.flavour.toUpperCase(), printWidth * 0.9, 40, 900)}px Arial`;
-  context.fillText(flavour.flavour.toUpperCase(), centerX, 235, printWidth * 0.9);
-
-  context.strokeStyle = flavour.accent;
-  context.lineWidth = 4;
+  context.fillStyle = flavour.accent;
+  context.font = "900 74px Arial, sans-serif";
+  context.fillText("ϟ", 885, 235);
+  context.fillText("ϟ", 146, 420);
+  context.strokeStyle = cream;
+  context.lineWidth = 14;
   context.beginPath();
-  context.moveTo(centerX - printWidth * 0.43, 258);
-  context.quadraticCurveTo(centerX, 274, centerX + printWidth * 0.43, 258);
+  context.moveTo(220, 585);
+  context.quadraticCurveTo(centerX, 525, 804, 585);
   context.stroke();
 
-  context.fillStyle = cream;
-  context.font = "900 25px Arial";
-  context.fillText("5G CREATINE  /  DAILY DRINK", centerX, 314);
-  context.font = "700 18px Arial";
-  context.fillText("TWIST  ·  PRESS  ·  SHAKE", centerX, 345);
+  for (let index = 0; index < 42; index += 1) {
+    const x = 56 + Math.random() * (width - 112);
+    const y = 110 + Math.random() * 480;
+    context.fillStyle = index % 3 === 0 ? "rgba(20, 13, 23, 0.58)" : "rgba(255, 253, 247, 0.7)";
+    context.beginPath();
+    context.ellipse(x, y, 1 + Math.random() * 3, 1 + Math.random() * 5, 0, 0, Math.PI * 2);
+    context.fill();
+  }
 
-  context.fillStyle = ink;
-  context.font = "800 14px Arial";
-  context.fillText("INGREDIENTS (DEVELOPMENT DRAFT)", centerX, 418, printWidth);
-  context.font = "500 11px Arial";
-  productDetails.labelIngredientLines.forEach((line, index) => {
-    context.fillText(line, centerX, 438 + index * 17, printWidth);
-  });
-  context.font = "700 11px Arial";
-  const nutrition = productDetails.nutrition.map((item) => `${item.name.toUpperCase()}: ${item.value}`).join(" · ");
-  context.fillText(nutrition, centerX, 478, printWidth);
-  context.fillText(productDetails.fssaiLicense, centerX, 496, printWidth);
-  context.fillStyle = ink;
-  context.font = "900 11px Arial";
-  context.fillText("MOCKUP · NOT FOR SALE", centerX, 515, printWidth);
+  context.fillStyle = cream;
+  context.font = "900 40px Arial, sans-serif";
+  context.fillText(`3g CREATINE  •  ${flavour.flavour.toUpperCase()}`, centerX, 670, printWidth);
+  context.font = "700 31px Arial, sans-serif";
+  context.fillText("1. TWIST   2. SHAKE   3. SIP", centerX, 716, printWidth);
 }
 
 export function LandingExperience() {
@@ -116,6 +152,7 @@ export function LandingExperience() {
     bottle: THREE.Group;
     labelContext: CanvasRenderingContext2D;
     labelTexture: THREE.CanvasTexture;
+    labelImage: HTMLImageElement;
   } | null>(null);
   const [selectedFlavour, setSelectedFlavour] = useState(flavours[0]);
   const [stageIndex, setStageIndex] = useState(0);
@@ -153,32 +190,34 @@ export function LandingExperience() {
     const bottle = new THREE.Group();
     scene.add(bottle);
     const bottleMaterial = new THREE.MeshPhysicalMaterial({
-      color: "#fff8e9",
-      roughness: 0.09,
+      color: "#ffffff",
+      roughness: 0.055,
       metalness: 0,
       transparent: true,
-      opacity: 0.14,
+      opacity: 0.07,
       depthWrite: false,
       side: THREE.DoubleSide,
       clearcoat: 1,
-      clearcoatRoughness: 0.035,
+      clearcoatRoughness: 0.015,
     });
     const bottleProfile = new THREE.SplineCurve([
-      new THREE.Vector2(0, -1.72),
-      new THREE.Vector2(0.48, -1.72),
-      new THREE.Vector2(0.68, -1.67),
-      new THREE.Vector2(0.79, -1.53),
-      new THREE.Vector2(0.82, -1.34),
-      new THREE.Vector2(0.82, -0.58),
-      new THREE.Vector2(0.8, -0.2),
-      new THREE.Vector2(0.75, 0.08),
-      new THREE.Vector2(0.66, 0.34),
-      new THREE.Vector2(0.5, 0.56),
-      new THREE.Vector2(0.34, 0.71),
-      new THREE.Vector2(0.3, 0.84),
-      new THREE.Vector2(0.3, 1.22),
-      new THREE.Vector2(0.28, 1.28),
-      new THREE.Vector2(0, 1.28),
+      new THREE.Vector2(0, -2.05),
+      new THREE.Vector2(0.36, -2.05),
+      new THREE.Vector2(0.56, -2.02),
+      new THREE.Vector2(0.59, -1.98),
+      new THREE.Vector2(0.7, -1.94),
+      new THREE.Vector2(0.79, -1.83),
+      new THREE.Vector2(0.83, -1.68),
+      new THREE.Vector2(0.83, 0.56),
+      new THREE.Vector2(0.82, 0.82),
+      new THREE.Vector2(0.78, 1.04),
+      new THREE.Vector2(0.7, 1.25),
+      new THREE.Vector2(0.56, 1.44),
+      new THREE.Vector2(0.43, 1.59),
+      new THREE.Vector2(0.4, 1.71),
+      new THREE.Vector2(0.4, 1.85),
+      new THREE.Vector2(0.38, 1.91),
+      new THREE.Vector2(0, 1.91),
     ]);
     const bottleShape = new THREE.LatheGeometry(bottleProfile.getPoints(80), 96, -Math.PI, Math.PI * 2);
     const bottleBody = new THREE.Mesh(bottleShape, bottleMaterial);
@@ -190,58 +229,60 @@ export function LandingExperience() {
       roughness: 0.26,
       metalness: 0.42,
     });
-    const neckRing = new THREE.Mesh(new THREE.TorusGeometry(0.3, 0.027, 12, 56), hardwareMaterial);
+    const neckRing = new THREE.Mesh(new THREE.TorusGeometry(0.4, 0.027, 12, 56), hardwareMaterial);
     neckRing.rotation.x = Math.PI / 2;
-    neckRing.position.y = 1.2;
+    neckRing.position.y = 1.81;
     bottle.add(neckRing);
-    const baseRing = new THREE.Mesh(
-      new THREE.TorusGeometry(0.69, 0.025, 8, 64),
-      new THREE.MeshStandardMaterial({ color: "#fff9e9", roughness: 0.14, metalness: 0.12 }),
+    const footRing = new THREE.Mesh(
+      new THREE.TorusGeometry(0.61, 0.018, 8, 64),
+      new THREE.MeshStandardMaterial({ color: "#d8c5df", roughness: 0.2, metalness: 0.08 }),
     );
-    baseRing.rotation.x = Math.PI / 2;
-    baseRing.position.y = -1.58;
-    bottle.add(baseRing);
+    footRing.rotation.x = Math.PI / 2;
+    footRing.position.y = -1.94;
+    bottle.add(footRing);
 
     const liquidMaterial = new THREE.MeshPhysicalMaterial({
-      color: "#f6ead3",
-      roughness: 0.19,
+      color: "#3d0d4c",
+      roughness: 0.11,
       metalness: 0,
       transparent: true,
-      opacity: 0.92,
+      opacity: 0.86,
       depthWrite: false,
-      clearcoat: 0.7,
-      clearcoatRoughness: 0.14,
+      clearcoat: 1,
+      clearcoatRoughness: 0.045,
     });
     const liquidShape = new THREE.LatheGeometry(
       [
         new THREE.Vector2(0, 0),
-        new THREE.Vector2(0.62, 0),
-        new THREE.Vector2(0.72, 0.08),
-        new THREE.Vector2(0.75, 0.2),
-        new THREE.Vector2(0.75, 1.35),
-        new THREE.Vector2(0.72, 1.68),
-        new THREE.Vector2(0.64, 1.91),
-        new THREE.Vector2(0.45, 2.12),
-        new THREE.Vector2(0, 2.12),
+        new THREE.Vector2(0.5, 0),
+        new THREE.Vector2(0.67, 0.08),
+        new THREE.Vector2(0.76, 0.2),
+        new THREE.Vector2(0.77, 2.42),
+        new THREE.Vector2(0.75, 2.67),
+        new THREE.Vector2(0.67, 2.9),
+        new THREE.Vector2(0.52, 3.08),
+        new THREE.Vector2(0.36, 3.2),
+        new THREE.Vector2(0, 3.2),
       ],
       96,
     );
     const liquid = new THREE.Mesh(liquidShape, liquidMaterial);
-    liquid.position.set(0, -1.62, 0);
-    liquid.scale.y = 0.015;
+    liquid.position.set(0, -1.96, 0);
+    liquid.scale.y = 1.1;
     bottle.add(liquid);
 
     const labelCanvas = document.createElement("canvas");
     labelCanvas.width = 1024;
-    labelCanvas.height = 540;
-    const labelContext = labelCanvas.getContext("2d");
+    labelCanvas.height = 760;
+    const labelContext = labelCanvas.getContext("2d", { willReadFrequently: true });
     if (!labelContext) throw new Error("Unable to create the bottle imprint canvas.");
+    const labelImage = document.createElement("img");
     paintBottleLabel(labelContext, flavours[0]);
     const labelTexture = new THREE.CanvasTexture(labelCanvas);
     labelTexture.colorSpace = THREE.SRGBColorSpace;
     labelTexture.anisotropy = renderer.capabilities.getMaxAnisotropy();
     const label = new THREE.Mesh(
-      new THREE.CylinderGeometry(0.825, 0.822, 0.92, 96, 1, true, -1.05, 2.1),
+      new THREE.CylinderGeometry(0.827, 0.826, 1.95, 96, 1, true, -0.95, 1.9),
       new THREE.MeshBasicMaterial({
         map: labelTexture,
         transparent: true,
@@ -251,39 +292,121 @@ export function LandingExperience() {
         toneMapped: false,
       }),
     );
-    label.position.y = -0.62;
+    label.position.y = -0.25;
     label.renderOrder = 3;
     bottle.add(label);
 
+    const dropletGeometry = new THREE.SphereGeometry(1, 10, 8);
+    const dropletMaterial = new THREE.MeshPhysicalMaterial({
+      color: "#ffffff",
+      roughness: 0.04,
+      transparent: true,
+      opacity: 0.58,
+      depthWrite: false,
+      clearcoat: 1,
+      clearcoatRoughness: 0.02,
+    });
+    for (let index = 0; index < 104; index += 1) {
+      const y = -1.58 + Math.random() * 2.86;
+      const angle = (Math.random() - 0.5) * 2.5;
+      const acrossLabel = y > -1.48 && y < 0.38 && Math.abs(angle) < 0.78;
+      if (acrossLabel) continue;
+
+      const radius = y < 0.56 ? 0.83 : Math.max(0.35, 0.83 - (y - 0.56) * 0.42);
+      const size = 0.004 + Math.random() * 0.012;
+      const droplet = new THREE.Mesh(dropletGeometry, dropletMaterial);
+      droplet.scale.set(size * 0.8, size * 1.25, size * 0.45);
+      droplet.position.set(
+        Math.sin(angle) * radius,
+        y,
+        Math.cos(angle) * radius + size * 0.4,
+      );
+      bottle.add(droplet);
+    }
+
     const cap = new THREE.Group();
     const capMaterial = new THREE.MeshPhysicalMaterial({
-      color: "#c5c2bc",
-      roughness: 0.2,
-      metalness: 0.82,
+      color: "#f3f4f3",
+      roughness: 0.12,
+      metalness: 0.04,
+      transparent: true,
+      opacity: 0.48,
+      depthWrite: false,
       clearcoat: 1,
+      clearcoatRoughness: 0.04,
     });
-    const capBase = new THREE.Mesh(new THREE.CylinderGeometry(0.315, 0.315, 0.25, 64), capMaterial);
-    cap.add(capBase);
-    const capTop = new THREE.Mesh(new THREE.CylinderGeometry(0.317, 0.315, 0.045, 64), capMaterial);
-    capTop.position.y = 0.145;
-    cap.add(capTop);
-    const capBand = new THREE.Mesh(
-      new THREE.TorusGeometry(0.316, 0.013, 8, 64),
-      new THREE.MeshStandardMaterial({ color: "#f8f6ef", roughness: 0.18, metalness: 0.78 }),
-    );
-    capBand.rotation.x = Math.PI / 2;
-    capBand.position.y = -0.1;
+    const capProfile = new THREE.SplineCurve([
+      new THREE.Vector2(0, 0),
+      new THREE.Vector2(0.4, 0),
+      new THREE.Vector2(0.44, 0.06),
+      new THREE.Vector2(0.44, 0.36),
+      new THREE.Vector2(0.42, 0.52),
+      new THREE.Vector2(0.37, 0.65),
+      new THREE.Vector2(0.25, 0.7),
+      new THREE.Vector2(0, 0.7),
+    ]);
+    cap.add(new THREE.Mesh(new THREE.LatheGeometry(capProfile.getPoints(48), 64), capMaterial));
+
+    const capBandMaterial = new THREE.MeshStandardMaterial({ color: "#f3f3ef", roughness: 0.28 });
+    const capBand = new THREE.Mesh(new THREE.CylinderGeometry(0.452, 0.452, 0.19, 64), capBandMaterial);
+    capBand.position.y = 0.16;
     cap.add(capBand);
-    for (let index = 0; index < 36; index += 1) {
-      const angle = (index / 36) * Math.PI * 2;
-      const rib = new THREE.Mesh(
-        new THREE.BoxGeometry(0.006, 0.15, 0.006),
-        new THREE.MeshStandardMaterial({ color: "#f7f5ef", roughness: 0.18, metalness: 0.76 }),
-      );
-      rib.position.set(Math.cos(angle) * 0.315, -0.005, Math.sin(angle) * 0.315);
-      cap.add(rib);
-    }
-    cap.position.set(0, 1.405, 0);
+    const capRim = new THREE.Mesh(
+      new THREE.TorusGeometry(0.45, 0.018, 8, 64),
+      new THREE.MeshStandardMaterial({ color: "#ffffff", roughness: 0.18 }),
+    );
+    capRim.rotation.x = Math.PI / 2;
+    capRim.position.y = 0.26;
+    cap.add(capRim);
+    const capButton = new THREE.Mesh(
+      new THREE.CylinderGeometry(0.22, 0.26, 0.29, 48),
+      new THREE.MeshPhysicalMaterial({ color: "#777b83", roughness: 0.18, metalness: 0.12, clearcoat: 1 }),
+    );
+    capButton.position.y = 0.45;
+    cap.add(capButton);
+
+    const capTextCanvas = document.createElement("canvas");
+    capTextCanvas.width = 512;
+    capTextCanvas.height = 96;
+    const capTextContext = capTextCanvas.getContext("2d");
+    if (!capTextContext) throw new Error("Unable to create the dispenser-cap imprint.");
+    capTextContext.fillStyle = "#25252a";
+    capTextContext.font = "700 48px Arial, sans-serif";
+    capTextContext.textAlign = "left";
+    capTextContext.textBaseline = "middle";
+    capTextContext.font = "700 56px Arial, sans-serif";
+    capTextContext.fillText("TWIST", 18, 49);
+    capTextContext.textAlign = "right";
+    capTextContext.fillText("SHAKE", 494, 49);
+    capTextContext.strokeStyle = "#25252a";
+    capTextContext.lineWidth = 5;
+    capTextContext.beginPath();
+    capTextContext.arc(256, 49, 18, 0.45, Math.PI * 1.8);
+    capTextContext.stroke();
+    capTextContext.beginPath();
+    capTextContext.moveTo(270, 29);
+    capTextContext.lineTo(279, 29);
+    capTextContext.lineTo(275, 38);
+    capTextContext.closePath();
+    capTextContext.fillStyle = "#25252a";
+    capTextContext.fill();
+    const capTextTexture = new THREE.CanvasTexture(capTextCanvas);
+    capTextTexture.colorSpace = THREE.SRGBColorSpace;
+    const capText = new THREE.Mesh(
+      new THREE.CylinderGeometry(0.456, 0.456, 0.12, 64, 1, true, -0.75, 1.5),
+      new THREE.MeshBasicMaterial({
+        map: capTextTexture,
+        transparent: true,
+        depthTest: false,
+        toneMapped: false,
+        side: THREE.DoubleSide,
+      }),
+    );
+    capText.position.y = 0.16;
+    capText.renderOrder = 4;
+    cap.add(capText);
+
+    cap.position.set(0, 1.82, 0);
     bottle.add(cap);
 
     const powder = new THREE.Group();
@@ -300,17 +423,9 @@ export function LandingExperience() {
       grain.position.set((Math.random() - 0.5) * 0.27, Math.random() * 0.65, (Math.random() - 0.5) * 0.18);
       powder.add(grain);
     }
-    powder.position.set(0, 0.98, 0.04);
+    powder.position.set(0, 1.55, 0.04);
     powder.visible = false;
     bottle.add(powder);
-
-    const halo = new THREE.Mesh(
-      new THREE.TorusGeometry(1.16, 0.012, 8, 120),
-      new THREE.MeshBasicMaterial({ color: "#ffffff", transparent: true, opacity: 0.54 }),
-    );
-    halo.rotation.x = Math.PI / 2.5;
-    halo.position.set(0, -0.1, -0.8);
-    scene.add(halo);
 
     sceneObjects.current = {
       liquid,
@@ -321,7 +436,18 @@ export function LandingExperience() {
       bottle,
       labelContext,
       labelTexture,
+      labelImage,
     };
+    labelImage.onload = () => {
+      const objects = sceneObjects.current;
+      if (!objects) return;
+      paintBottleLabel(objects.labelContext, selectedFlavourRef.current, labelImage);
+      objects.labelTexture.needsUpdate = true;
+    };
+    labelImage.onerror = () => {
+      console.error("Unable to load the SIP-CRE reference label image.");
+    };
+    labelImage.src = "/sip-cre.png";
 
     const resize = () => {
       const width = canvas.clientWidth;
@@ -345,19 +471,21 @@ export function LandingExperience() {
           const nextStage = Math.min(stages.length - 1, Math.floor(self.progress * stages.length));
           setStageIndex((current) => (current === nextStage ? current : nextStage));
           const fillAmount = THREE.MathUtils.clamp((liquid.scale.y - 0.015) / 0.965, 0, 1);
-          liquidMaterial.color.set("#f6ead3").lerp(selectedFlavourColorRef.current, fillAmount);
+          liquidMaterial.color
+            .set("#3d0d4c")
+            .lerp(selectedFlavourColorRef.current.clone().multiplyScalar(0.35), fillAmount);
         },
       },
     });
     timeline
       .fromTo(bottle.position, { y: -0.22 }, { y: 0.02, duration: 0.8, ease: "power2.out" }, 0)
       .fromTo(bottle.rotation, { y: -0.22 }, { y: 0.08, duration: 1.4, ease: "power1.inOut" }, 0)
-      .to(cap.position, { y: 2.14, x: 0.28, duration: 1, ease: "back.inOut(1.3)" }, 1)
+      .to(cap.position, { y: 2.55, x: 0.28, duration: 1, ease: "back.inOut(1.3)" }, 1)
       .to(cap.rotation, { y: 0.62, duration: 1, ease: "back.inOut(1.3)" }, 1)
       .set(powder, { visible: true }, 1.5)
       .fromTo(powder.position, { y: 1.12 }, { y: -0.5, duration: 1.15, ease: "power2.in" }, 1.5)
       .to(powder.rotation, { y: 2.1, x: 0.7, duration: 1.15, ease: "none" }, 1.5)
-      .to(liquid.scale, { y: 0.98, duration: 1.25, ease: "power2.out" }, 2.65)
+      .to(liquid.scale, { y: 1.14, duration: 1.25, ease: "power2.out" }, 2.65)
       .to(bottle.rotation, { z: -0.13, duration: 0.9, ease: "power1.inOut" }, 2.65)
       .to(bottle.rotation, { y: -0.09, duration: 0.8, ease: "power1.inOut" }, 3.2)
       .to(bottle.scale, { x: 1.08, y: 1.08, z: 1.08, duration: 0.8, ease: "power2.inOut" }, 3.2);
@@ -365,8 +493,6 @@ export function LandingExperience() {
     let frame = 0;
     const render = () => {
       frame = requestAnimationFrame(render);
-      bottle.rotation.y += 0.0007;
-      halo.rotation.z += 0.0008;
       renderer.render(scene, camera);
     };
     render();
@@ -398,12 +524,12 @@ export function LandingExperience() {
     selectedFlavourColorRef.current.set(selectedFlavour.colour);
     const objects = sceneObjects.current;
     if (!objects) return;
-    paintBottleLabel(objects.labelContext, selectedFlavour);
+    paintBottleLabel(objects.labelContext, selectedFlavour, objects.labelImage);
     objects.labelTexture.needsUpdate = true;
     const fillAmount = THREE.MathUtils.clamp((objects.liquid.scale.y - 0.015) / 0.965, 0, 1);
     objects.liquidMaterial.color
-      .set("#f6ead3")
-      .lerp(selectedFlavourColorRef.current, fillAmount);
+      .set("#3d0d4c")
+      .lerp(selectedFlavourColorRef.current.clone().multiplyScalar(0.35), fillAmount);
     gsap.to(objects.capMaterial.color, { r: 0.77, g: 0.76, b: 0.73, duration: 0.65, ease: "power2.out" });
   }, [selectedFlavour]);
 
@@ -446,7 +572,7 @@ export function LandingExperience() {
 
           <div className="bottle-stage" aria-hidden="true">
             <canvas ref={canvasRef} className="bottle-canvas" />
-            <span className="stage-note stage-note-top">5G CREATINE<br />IN EVERY BOTTLE</span>
+            <span className="stage-note stage-note-top">3G CREATINE<br />IN EVERY BOTTLE</span>
             <span className="stage-note stage-note-bottom">TWIST. PUSH. SHAKE.</span>
             <span className="orbit orbit-one" />
             <span className="orbit orbit-two" />
@@ -509,7 +635,7 @@ export function LandingExperience() {
         <div className="steps-grid">
           {[
             { number: "01", title: "TWIST", description: "Fresh powder lives in the cap. No clumps, no mess, no shaker bottle graveyard.", symbol: "↻" },
-            { number: "02", title: "PUSH", description: "Press the cap to drop in your daily 5g of creatine monohydrate.", symbol: "↓" },
+            { number: "02", title: "PUSH", description: "Press the cap to drop in your daily 3g of creatine monohydrate.", symbol: "↓" },
             { number: "03", title: "SHAKE", description: "Give it a shake. Get on with being the most you version of you.", symbol: "✳" },
           ].map((step) => (
             <article className="step-card" key={step.number}>
@@ -527,7 +653,7 @@ export function LandingExperience() {
         <div className="ingredients-layout">
           <div>
             <p className="eyebrow"><span className="eyebrow-dot" /> SMALL LIST. BIG FEELING.</p>
-            <h2>WHAT&apos;S<br />IN YOUR<br /><em>UPSHIFT?</em></h2>
+            <h2>WHAT&apos;S<br />IN YOUR<br /><em>SIP-CRE?</em></h2>
             <p className="ingredients-copy">A first look at the thinking behind the drink. The ingredient and nutrition details here are placeholders while the final formula is in development.</p>
           </div>
           <div className="ingredient-list">
