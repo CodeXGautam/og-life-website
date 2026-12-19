@@ -12,6 +12,8 @@ const stages = [
   { title: "3 grams. Zero fuss.", copy: "The creatine drops in. You bring the energy." },
   { title: "Pick your kind of good.", copy: "Five bright flavours. One very easy habit." },
 ];
+const liquidStartScale = 0.7;
+const liquidEndScale = 1.04;
 
 function BrandMark() {
   return (
@@ -268,7 +270,7 @@ export function LandingExperience() {
     );
     const liquid = new THREE.Mesh(liquidShape, liquidMaterial);
     liquid.position.set(0, -1.96, 0);
-    liquid.scale.y = 1.1;
+    liquid.scale.y = liquidStartScale;
     bottle.add(liquid);
 
     const labelCanvas = document.createElement("canvas");
@@ -466,11 +468,19 @@ export function LandingExperience() {
         trigger: experience,
         start: "top top",
         end: "bottom bottom",
-        scrub: 1.1,
+        scrub: window.matchMedia("(max-width: 600px)").matches
+          ? 0.2
+          : window.matchMedia("(max-width: 900px)").matches
+            ? 0.45
+            : 0.8,
         onUpdate: (self) => {
           const nextStage = Math.min(stages.length - 1, Math.floor(self.progress * stages.length));
           setStageIndex((current) => (current === nextStage ? current : nextStage));
-          const fillAmount = THREE.MathUtils.clamp((liquid.scale.y - 0.015) / 0.965, 0, 1);
+          const fillAmount = THREE.MathUtils.clamp(
+            (liquid.scale.y - liquidStartScale) / (liquidEndScale - liquidStartScale),
+            0,
+            1,
+          );
           liquidMaterial.color
             .set("#3d0d4c")
             .lerp(selectedFlavourColorRef.current.clone().multiplyScalar(0.35), fillAmount);
@@ -485,7 +495,7 @@ export function LandingExperience() {
       .set(powder, { visible: true }, 1.5)
       .fromTo(powder.position, { y: 1.12 }, { y: -0.5, duration: 1.15, ease: "power2.in" }, 1.5)
       .to(powder.rotation, { y: 2.1, x: 0.7, duration: 1.15, ease: "none" }, 1.5)
-      .to(liquid.scale, { y: 1.14, duration: 1.25, ease: "power2.out" }, 2.65)
+      .to(liquid.scale, { y: liquidEndScale, duration: 1.25, ease: "power2.out" }, 2.65)
       .to(bottle.rotation, { z: -0.13, duration: 0.9, ease: "power1.inOut" }, 2.65)
       .to(bottle.rotation, { y: -0.09, duration: 0.8, ease: "power1.inOut" }, 3.2)
       .to(bottle.scale, { x: 1.08, y: 1.08, z: 1.08, duration: 0.8, ease: "power2.inOut" }, 3.2);
@@ -526,7 +536,11 @@ export function LandingExperience() {
     if (!objects) return;
     paintBottleLabel(objects.labelContext, selectedFlavour, objects.labelImage);
     objects.labelTexture.needsUpdate = true;
-    const fillAmount = THREE.MathUtils.clamp((objects.liquid.scale.y - 0.015) / 0.965, 0, 1);
+    const fillAmount = THREE.MathUtils.clamp(
+      (objects.liquid.scale.y - liquidStartScale) / (liquidEndScale - liquidStartScale),
+      0,
+      1,
+    );
     objects.liquidMaterial.color
       .set("#3d0d4c")
       .lerp(selectedFlavourColorRef.current.clone().multiplyScalar(0.35), fillAmount);

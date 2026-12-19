@@ -114,7 +114,7 @@ a {
 
 .experience {
   position: relative;
-  height: 420vh;
+  height: 360vh;
   background: var(--flavour-color);
   transition: background-color 800ms ease;
 }
@@ -861,6 +861,10 @@ a {
 }
 
 @media (max-width: 900px) {
+  .experience {
+    height: 320vh;
+  }
+
   .site-header {
     height: 70px;
     padding: 0 5%;
@@ -954,12 +958,12 @@ a {
     font-size: 7px;
   }
 
-  .experience {
-    height: 360vh;
-  }
-
   .experience-sticky {
     min-height: min(590px, 100svh);
+  }
+
+  .experience {
+    height: 280vh;
   }
 
   .experience-topline {
