@@ -12,8 +12,8 @@ const stages = [
   { title: "3 grams. Zero fuss.", copy: "The creatine drops in. You bring the energy." },
   { title: "Pick your kind of good.", copy: "Five bright flavours. One very easy habit." },
 ];
-const liquidStartScale = 0.7;
-const liquidEndScale = 1.04;
+const liquidStartScale = 0.5;
+const liquidEndScale = 0.98;
 
 function BrandMark() {
   return (
@@ -144,7 +144,6 @@ export function LandingExperience() {
   const experienceRef = useRef<HTMLElement>(null);
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const selectedFlavourRef = useRef(flavours[0]);
-  const selectedFlavourColorRef = useRef(new THREE.Color(flavours[0].colour));
   const sceneObjects = useRef<{
     liquid: THREE.Mesh;
     liquidMaterial: THREE.MeshPhysicalMaterial;
@@ -456,7 +455,7 @@ export function LandingExperience() {
       const height = canvas.clientHeight;
       renderer.setSize(width, height, false);
       camera.aspect = width / height;
-      camera.position.z = width < 600 ? 10 : 8.8;
+      camera.position.z = width < 600 ? 9.2 : 8.8;
       camera.updateProjectionMatrix();
     };
     resize();
@@ -469,21 +468,13 @@ export function LandingExperience() {
         start: "top top",
         end: "bottom bottom",
         scrub: window.matchMedia("(max-width: 600px)").matches
-          ? 0.2
+          ? 0.12
           : window.matchMedia("(max-width: 900px)").matches
             ? 0.45
             : 0.8,
         onUpdate: (self) => {
           const nextStage = Math.min(stages.length - 1, Math.floor(self.progress * stages.length));
           setStageIndex((current) => (current === nextStage ? current : nextStage));
-          const fillAmount = THREE.MathUtils.clamp(
-            (liquid.scale.y - liquidStartScale) / (liquidEndScale - liquidStartScale),
-            0,
-            1,
-          );
-          liquidMaterial.color
-            .set("#3d0d4c")
-            .lerp(selectedFlavourColorRef.current.clone().multiplyScalar(0.35), fillAmount);
         },
       },
     });
@@ -531,19 +522,13 @@ export function LandingExperience() {
 
   useEffect(() => {
     selectedFlavourRef.current = selectedFlavour;
-    selectedFlavourColorRef.current.set(selectedFlavour.colour);
     const objects = sceneObjects.current;
     if (!objects) return;
     paintBottleLabel(objects.labelContext, selectedFlavour, objects.labelImage);
     objects.labelTexture.needsUpdate = true;
-    const fillAmount = THREE.MathUtils.clamp(
-      (objects.liquid.scale.y - liquidStartScale) / (liquidEndScale - liquidStartScale),
-      0,
-      1,
-    );
     objects.liquidMaterial.color
-      .set("#3d0d4c")
-      .lerp(selectedFlavourColorRef.current.clone().multiplyScalar(0.35), fillAmount);
+      .set(selectedFlavour.colour)
+      .multiplyScalar(0.35);
     gsap.to(objects.capMaterial.color, { r: 0.77, g: 0.76, b: 0.73, duration: 0.65, ease: "power2.out" });
   }, [selectedFlavour]);
 

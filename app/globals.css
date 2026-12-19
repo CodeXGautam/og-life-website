@@ -862,7 +862,7 @@ a {
 
 @media (max-width: 900px) {
   .experience {
-    height: 320vh;
+    height: 300vh;
   }
 
   .site-header {
@@ -963,7 +963,7 @@ a {
   }
 
   .experience {
-    height: 280vh;
+    height: 240vh;
   }
 
   .experience-topline {
@@ -1276,7 +1276,15 @@ a {
   }
 }
 
-@media (max-width: 900px) and (max-height: 700px) {
+@media (max-width: 900px) and (max-height: 700px) and (orientation: landscape) {
+  .experience {
+    height: 220vh;
+  }
+
+  .experience-topline {
+    display: none;
+  }
+
   .experience-sticky {
     min-height: 100svh;
   }
@@ -1287,20 +1295,39 @@ a {
 
   .hero-copy {
     top: 17%;
+    left: 6%;
+    width: 42%;
+    transform: none;
   }
 
   .hero-copy h1 {
-    font-size: clamp(48px, 9vw, 66px);
+    font-size: clamp(42px, 8vw, 64px);
   }
 
   .hero-description {
+    max-width: 250px;
     margin: 9px 0 7px;
     font-size: 9px;
   }
 
   .bottle-stage {
-    top: 69%;
-    height: 44svh;
+    top: 58%;
+    left: 63%;
+    width: 58vw;
+    height: 84svh;
+  }
+
+  .flavour-picker {
+    right: 5%;
+    bottom: 7%;
+  }
+
+  .stage-note-top {
+    display: none;
+  }
+
+  .stage-note-bottom {
+    display: none;
   }
 }
 
